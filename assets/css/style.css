@@ -1,4 +1,4 @@
 /* Entry point CSS Sakuin: memuat seluruh modul gaya secara berurutan */
 @import url("./base.css");
-@import url("./layout.css");
 @import url("./components.css");
+@import url("./layout.css");

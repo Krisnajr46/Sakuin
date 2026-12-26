@@ -404,8 +404,13 @@
               </div>
               <button type="button" id="open-add-bill-btn" class="btn-primary btn-sm">Tambah Tagihan</button>
             </div>
+            <div class="bills-status-strip" aria-label="Ringkasan status tagihan">
+              <span class="status-pill status-danger tabular-nums" id="bills-count-overdue">0 Jatuh Tempo</span>
+              <span class="status-pill status-warning tabular-nums" id="bills-count-pending">0 Belum Bayar</span>
+              <span class="status-pill status-safe tabular-nums" id="bills-count-paid">0 Sudah Lunas</span>
+            </div>
             <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bills-progress-wrap" aria-labelledby="bills-summary-text">
-              <div id="bills-progress-fill" class="progress-fill"></div>
+              <div id="bills-progress-fill" class="progress-fill is-safe"></div>
             </div>
           </article>
 

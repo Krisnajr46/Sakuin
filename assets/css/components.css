@@ -676,51 +676,115 @@
   flex-direction: column;
 }
 
+.tx-month-header {
+  padding: 8px 4px 12px;
+  font-size: 0.96875rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .tx-row {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px 4px;
+  padding: 16px 4px;
   border-top: 1px solid var(--border-subtle);
+  transition: background-color 120ms ease;
 }
 
-.tx-row:first-child {
+.tx-row:first-child,
+.tx-month-header + .tx-row {
   border-top: 0;
-  padding-top: 4px;
+}
+
+.tx-row:hover {
+  background-color: var(--bg-canvas);
+}
+
+.tx-left-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tx-icon-wrap {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.tx-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.tx-icon-badge.is-expense {
+  background-color: #f59e0b;
+}
+
+.tx-icon-badge.is-income {
+  background-color: #64748b;
+}
+
+.tx-dir-dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--bg-surface);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tx-dir-dot.is-expense {
+  background-color: #dc2626;
+}
+
+.tx-dir-dot.is-income {
+  background-color: #16a34a;
 }
 
 .tx-main {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.tx-title-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 3px;
+  min-width: 0;
 }
 
 .tx-title {
   margin: 0;
   font-size: 0.96875rem;
   font-weight: 700;
-}
-
-.category-tag {
-  display: inline-block;
-  padding: 2px 9px;
-  border-radius: var(--radius-sm);
-  background-color: var(--bg-subtle);
   color: var(--text-primary);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  line-height: 1.3;
 }
 
-.tx-meta {
+.tx-subtitle {
   margin: 0;
-  font-size: 0.84375rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.tx-date {
+  margin: 0;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
 }
 
@@ -728,13 +792,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  padding-left: 58px;
 }
 
 .tx-amount {
-  font-size: 1.03125rem;
+  font-size: 1rem;
   font-weight: 700;
   white-space: nowrap;
+}
+
+.tx-amount.is-expense {
+  color: var(--text-primary);
+}
+
+.tx-amount.is-income {
+  color: var(--income);
 }
 
 .flow-value {
@@ -755,7 +828,7 @@
 .icon-actions {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 /* Grid Tagihan & Target Tabungan */
@@ -769,6 +842,13 @@
   gap: 14px;
 }
 
+.bills-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .bill-card,
 .goal-card {
   padding: 16px;
@@ -780,8 +860,56 @@
   gap: 12px;
 }
 
+.bill-card {
+  border-left: 4px solid var(--border-control);
+}
+
 .bill-card.is-paid {
-  opacity: 0.84;
+  border-left-color: var(--income);
+  background-color: var(--income-tint);
+}
+
+.bill-card.is-unpaid {
+  border-left-color: var(--gold-bar);
+  background-color: var(--gold-tint);
+}
+
+.bill-card.is-overdue {
+  border-left-color: var(--danger);
+  background-color: var(--danger-tint);
+}
+
+.bill-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compact-bill-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.compact-bill-row {
+  border-left: 3px solid transparent;
+  padding-left: 10px;
+}
+
+.compact-bill-row.is-paid {
+  border-left-color: var(--income);
+}
+
+.compact-bill-row.is-unpaid {
+  border-left-color: var(--gold-bar);
+}
+
+.compact-bill-row.is-overdue {
+  border-left-color: var(--danger);
 }
 
 .goal-card {

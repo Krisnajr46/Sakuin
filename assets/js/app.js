@@ -132,6 +132,9 @@
     dom.txList = byId("tx-list");
 
     dom.billsSummaryText = byId("bills-summary-text");
+    dom.billsCountOverdue = byId("bills-count-overdue");
+    dom.billsCountPending = byId("bills-count-pending");
+    dom.billsCountPaid = byId("bills-count-paid");
     dom.billsProgressWrap = byId("bills-progress-wrap");
     dom.billsProgressFill = byId("bills-progress-fill");
     dom.billsEmptyState = byId("bills-empty-state");

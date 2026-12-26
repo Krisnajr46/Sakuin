@@ -190,7 +190,7 @@
         id: "sim_bill_3",
         name: "Paket Data Internet",
         amount: 75000,
-        dueDay: 15,
+        dueDay: 30,
         paidMonths: []
       }
     ];

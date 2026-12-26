@@ -202,6 +202,79 @@
     return { buckets, rawMax, maxVal: niceMax };
   }
 
+  function getBillStatus(bill, monthKey, todayDate) {
+    const paidMonths = Array.isArray(bill.paidMonths) ? bill.paidMonths : [];
+    if (paidMonths.includes(monthKey)) {
+      return {
+        key: "paid",
+        priority: 3,
+        badge: "Sudah Lunas",
+        detail: `Lunas untuk ${formatMonthLabel(monthKey)}`,
+        className: "status-safe",
+        cardClass: "is-paid"
+      };
+    }
+
+    const [year, month] = monthKey.split("-").map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const effectiveDueDay = Math.min(Math.max(1, Number(bill.dueDay) || 1), daysInMonth);
+
+    const ref = todayDate || new Date();
+    const refMonthKey = `${ref.getFullYear()}-${String(ref.getMonth() + 1).padStart(2, "0")}`;
+
+    if (monthKey < refMonthKey) {
+      return {
+        key: "overdue",
+        priority: 1,
+        badge: "Lewat Jatuh Tempo",
+        detail: `Jatuh tempo tanggal ${effectiveDueDay} sudah lewat`,
+        className: "status-danger",
+        cardClass: "is-overdue"
+      };
+    }
+
+    if (monthKey === refMonthKey) {
+      const todayDay = ref.getDate();
+      if (todayDay > effectiveDueDay) {
+        return {
+          key: "overdue",
+          priority: 1,
+          badge: `Lewat ${todayDay - effectiveDueDay} hari`,
+          detail: `Jatuh tempo tanggal ${effectiveDueDay}`,
+          className: "status-danger",
+          cardClass: "is-overdue"
+        };
+      }
+      if (todayDay === effectiveDueDay) {
+        return {
+          key: "overdue",
+          priority: 1,
+          badge: "Jatuh Tempo Hari Ini",
+          detail: `Segera bayar hari ini (tgl ${effectiveDueDay})`,
+          className: "status-danger",
+          cardClass: "is-overdue"
+        };
+      }
+      return {
+        key: "unpaid",
+        priority: 2,
+        badge: "Belum Bayar",
+        detail: `Jatuh tempo tanggal ${effectiveDueDay} (H-${effectiveDueDay - todayDay})`,
+        className: "status-warning",
+        cardClass: "is-unpaid"
+      };
+    }
+
+    return {
+      key: "unpaid",
+      priority: 2,
+      badge: "Belum Bayar",
+      detail: `Jatuh tempo tanggal ${effectiveDueDay}`,
+      className: "status-warning",
+      cardClass: "is-unpaid"
+    };
+  }
+
   function computeMonthSummary(transactions, bills, budgetLimit, monthKey) {
     const monthTx = transactions.filter((tx) => tx.date && tx.date.startsWith(monthKey));
     let income = 0;
@@ -226,14 +299,18 @@
 
     let unpaidCount = 0;
     let unpaidTotal = 0;
+    let overdueCount = 0;
+    let pendingCount = 0;
     let paidCount = 0;
     for (const bill of bills) {
-      const paidMonths = Array.isArray(bill.paidMonths) ? bill.paidMonths : [];
-      if (paidMonths.includes(monthKey)) {
+      const st = getBillStatus(bill, monthKey);
+      if (st.key === "paid") {
         paidCount += 1;
       } else {
         unpaidCount += 1;
         unpaidTotal += Number(bill.amount) || 0;
+        if (st.key === "overdue") overdueCount += 1;
+        else pendingCount += 1;
       }
     }
 
@@ -253,6 +330,8 @@
       budgetStatus,
       unpaidCount,
       unpaidTotal,
+      overdueCount,
+      pendingCount,
       paidCount,
       totalBills: bills.length,
       remainingDays,
@@ -313,6 +392,7 @@
     formatDateDisplay,
     shiftMonth,
     getRemainingDaysInMonth,
+    getBillStatus,
     computeTypeBreakdown,
     computeCategoryBreakdown,
     computeWeeklyCashflow,

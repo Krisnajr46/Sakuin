@@ -216,6 +216,7 @@ html[data-theme="dark"] .brand-logo {
 
   .tx-right {
     justify-content: flex-end;
+    padding-left: 0;
   }
 
   .form-grid {

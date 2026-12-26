@@ -31,38 +31,71 @@
     return wrap;
   }
 
+  const CATEGORY_ICONS = {
+    "Makan & Minum": '<path d="M7 3v7a2 2 0 0 1-2 2v9M5 3v4M9 3v4M17 3v18M17 3c2 2 2 6 0 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Kos & Utilitas": '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    "Kuliah & Print": '<path d="M4 6a2 2 0 0 1 2-2h12v14H6a2 2 0 0 0-2 2V6Zm0 12a2 2 0 0 1 2-2h12v4H6a2 2 0 0 1-2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    "Transportasi": '<path d="M5 16h14l-1.5-6.5A2 2 0 0 0 15.5 8h-7a2 2 0 0 0-2 1.5L5 16Zm0 0v2.5M19 16v2.5M8.5 13h.01M15.5 13h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Kuota & Langganan": '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    "Hiburan": '<path d="M6 8h12a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3Zm2.5 3.5v2M7.5 12.5h2M15.5 12h.01M17.5 13.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Kiriman / Uang Saku": '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm12 5h4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    "Beasiswa": '<path d="M12 4L2 9l10 5 10-5-10-5Zm-6 7.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    "Freelance / Kerja Paruh Waktu": '<path d="M4 7h16v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm5-3h6v3H9V4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    "Lainnya": '<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Zm12 5h4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+  };
+
   function buildTxRow(tx) {
+    const isIncome = tx.type === "pemasukan";
     const li = document.createElement("li");
     li.className = "tx-row";
+
+    const leftGroup = document.createElement("div");
+    leftGroup.className = "tx-left-group";
+
+    // Ikon lingkaran ala mutasi bank dengan penanda kecil +/-
+    const iconWrap = document.createElement("div");
+    iconWrap.className = "tx-icon-wrap";
+    iconWrap.setAttribute("aria-hidden", "true");
+
+    const circle = document.createElement("span");
+    circle.className = `tx-icon-badge ${isIncome ? "is-income" : "is-expense"}`;
+    const svgPath = CATEGORY_ICONS[tx.category] || CATEGORY_ICONS["Lainnya"];
+    circle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none">${svgPath}</svg>`;
+
+    const dirDot = document.createElement("span");
+    dirDot.className = `tx-dir-dot ${isIncome ? "is-income" : "is-expense"}`;
+    dirDot.textContent = isIncome ? "+" : "−";
+    iconWrap.append(circle, dirDot);
 
     const mainDiv = document.createElement("div");
     mainDiv.className = "tx-main";
 
-    const titleLine = document.createElement("div");
-    titleLine.className = "tx-title-line";
     const titleEl = document.createElement("p");
     titleEl.className = "tx-title";
     titleEl.textContent = tx.title;
-    const catBadge = document.createElement("span");
-    catBadge.className = "category-tag";
-    catBadge.textContent = tx.category;
-    titleLine.append(titleEl, catBadge);
 
-    const metaEl = document.createElement("p");
-    metaEl.className = "tx-meta";
-    const dateText = Utils.formatDateDisplay(tx.date);
-    metaEl.textContent = tx.note ? `${dateText} | ${tx.note}` : dateText;
-    mainDiv.append(titleLine, metaEl);
+    const subEl = document.createElement("p");
+    subEl.className = "tx-subtitle";
+    subEl.textContent = tx.note ? `${tx.category} · ${tx.note}` : tx.category;
+
+    const dateEl = document.createElement("p");
+    dateEl.className = "tx-date";
+    dateEl.textContent = Utils.formatDateDisplay(tx.date);
+
+    mainDiv.append(titleEl, subEl, dateEl);
+    leftGroup.append(iconWrap, mainDiv);
 
     const rightDiv = document.createElement("div");
     rightDiv.className = "tx-right";
+
     const amountEl = document.createElement("span");
-    const isIncome = tx.type === "pemasukan";
-    amountEl.className = `tx-amount tabular-nums ${isIncome ? "flow-income" : "flow-expense"}`;
-    amountEl.textContent = `${isIncome ? "+" : "-"}${Utils.formatRupiah(tx.amount)}`;
+    amountEl.className = `tx-amount tabular-nums ${isIncome ? "is-income" : "is-expense"}`;
+    amountEl.textContent = isIncome
+      ? Utils.formatRupiah(tx.amount)
+      : `- ${Utils.formatRupiah(tx.amount)}`;
 
     rightDiv.append(amountEl, createActionIcons("edit-tx", "delete-tx", tx.id, `transaksi ${tx.title}`));
-    li.append(mainDiv, rightDiv);
+    li.append(leftGroup, rightDiv);
     return li;
   }
 
@@ -258,8 +291,20 @@
     dom.billsList.innerHTML = "";
     dom.overviewBillsList.innerHTML = "";
 
-    const sortedBills = state.bills.slice().sort((a, b) => Number(a.dueDay) - Number(b.dueDay));
-    if (sortedBills.length === 0) {
+    dom.billsCountOverdue.textContent = `${summary.overdueCount} Jatuh Tempo`;
+    dom.billsCountPending.textContent = `${summary.pendingCount} Belum Bayar`;
+    dom.billsCountPaid.textContent = `${summary.paidCount} Sudah Lunas`;
+
+    const enriched = state.bills
+      .map((bill) => ({ bill, status: Utils.getBillStatus(bill, state.activeMonth) }))
+      .sort((a, b) => {
+        if (a.status.priority !== b.status.priority) {
+          return a.status.priority - b.status.priority;
+        }
+        return Number(a.bill.dueDay) - Number(b.bill.dueDay);
+      });
+
+    if (enriched.length === 0) {
       dom.billsSummaryText.textContent = "Belum ada tagihan terdaftar";
       dom.overviewBillsSubtitle.textContent = "Belum ada tagihan terdaftar";
       dom.billsEmptyState.hidden = false;
@@ -281,58 +326,68 @@
     dom.billsSummaryText.textContent = summaryStr;
     dom.overviewBillsSubtitle.textContent = summaryStr;
 
-    for (const bill of sortedBills) {
-      const isPaid = Array.isArray(bill.paidMonths) && bill.paidMonths.includes(state.activeMonth);
+    for (const { bill, status } of enriched) {
+      const isPaid = status.key === "paid";
       const li = document.createElement("li");
-      li.className = `bill-card${isPaid ? " is-paid" : ""}`;
+      li.className = `bill-card ${status.cardClass}`;
 
-      const top = document.createElement("div");
-      top.className = "card-row-top";
-      const left = document.createElement("div");
+      const badgeRow = document.createElement("div");
+      badgeRow.className = "bill-badge-row";
+      const statusBadge = document.createElement("span");
+      statusBadge.className = `status-pill ${status.className}`;
+      statusBadge.textContent = status.badge;
+      const amt = document.createElement("span");
+      amt.className = "card-amount tabular-nums";
+      amt.textContent = Utils.formatRupiah(bill.amount);
+      badgeRow.append(statusBadge, amt);
+
+      const info = document.createElement("div");
       const name = document.createElement("p");
       name.className = "card-name";
       name.textContent = bill.name;
       const meta = document.createElement("p");
       meta.className = "card-meta";
-      meta.textContent = `Jatuh tempo tanggal ${bill.dueDay}`;
-      left.append(name, meta);
-
-      const amt = document.createElement("span");
-      amt.className = "card-amount tabular-nums";
-      amt.textContent = Utils.formatRupiah(bill.amount);
-      top.append(left, amt);
+      meta.textContent = status.detail;
+      info.append(name, meta);
 
       const actions = document.createElement("div");
       actions.className = "card-actions";
       const toggleBtn = document.createElement("button");
       toggleBtn.type = "button";
-      toggleBtn.className = "btn-secondary btn-sm";
+      toggleBtn.className = status.key === "overdue" ? "btn-danger btn-sm" : "btn-secondary btn-sm";
       toggleBtn.dataset.action = "toggle-bill";
       toggleBtn.dataset.id = bill.id;
       toggleBtn.setAttribute("aria-pressed", String(isPaid));
       toggleBtn.textContent = isPaid ? "Lunas (Batalkan)" : "Tandai Lunas";
 
       actions.append(toggleBtn, createActionIcons("edit-bill", "delete-bill", bill.id, `tagihan ${bill.name}`));
-      li.append(top, actions);
+      li.append(badgeRow, info, actions);
       dom.billsList.appendChild(li);
     }
 
-    for (const bill of sortedBills.slice(0, 3)) {
-      const isPaid = Array.isArray(bill.paidMonths) && bill.paidMonths.includes(state.activeMonth);
+    for (const { bill, status } of enriched.slice(0, 3)) {
       const li = document.createElement("li");
-      li.className = "compact-item";
+      li.className = `compact-item compact-bill-row ${status.cardClass}`;
       const left = document.createElement("div");
       const title = document.createElement("p");
       title.className = "compact-title";
       title.textContent = bill.name;
       const meta = document.createElement("p");
       meta.className = "compact-meta";
-      meta.textContent = `Tgl ${bill.dueDay} | ${isPaid ? "Lunas" : "Belum Lunas"}`;
+      meta.textContent = status.detail;
       left.append(title, meta);
+
+      const right = document.createElement("div");
+      right.className = "compact-bill-right";
       const amt = document.createElement("span");
-      amt.className = `compact-amount tabular-nums ${isPaid ? "flow-income" : ""}`;
+      amt.className = "compact-amount tabular-nums";
       amt.textContent = Utils.formatRupiah(bill.amount);
-      li.append(left, amt);
+      const pill = document.createElement("span");
+      pill.className = `status-pill ${status.className}`;
+      pill.textContent = status.badge;
+      right.append(amt, pill);
+
+      li.append(left, right);
       dom.overviewBillsList.appendChild(li);
     }
   }
@@ -496,6 +551,11 @@
     }
 
     dom.txEmptyState.hidden = true;
+    const monthHeader = document.createElement("li");
+    monthHeader.className = "tx-month-header";
+    monthHeader.textContent = Utils.formatMonthLabel(state.activeMonth);
+    dom.txList.appendChild(monthHeader);
+
     for (const tx of visibleTx) {
       dom.txList.appendChild(buildTxRow(tx));
     }
