@@ -1,0 +1,982 @@
+/* Komponen UI: kartu saldo, panel, grafik Cashflow & Donut, analisis, daftar, modal, dan toast */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--danger);
+  background-color: var(--danger-tint);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.alert-banner p {
+  margin: 0;
+}
+
+.loading-bar {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.hero-card {
+  background-color: var(--hero-bg);
+  color: var(--hero-text);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-bottom: 4px solid var(--gold-bar);
+  box-shadow: var(--shadow-card);
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-label {
+  font-size: 0.875rem;
+  color: var(--hero-muted);
+  font-weight: 500;
+}
+
+.hero-balance {
+  margin: 4px 0 0;
+  font-size: clamp(1.85rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--hero-pill-bg);
+  color: var(--hero-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hero-divider);
+}
+
+.hero-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-stat-label {
+  font-size: 0.8125rem;
+  color: var(--hero-muted);
+}
+
+.hero-stat-value {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.hero-footnote {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--hero-muted);
+}
+
+.panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.panel-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+/* Grafik Cashflow / Pengeluaran / Pemasukan */
+.analytics-card {
+  gap: 18px;
+}
+
+.analytics-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.analytics-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 2px 6px 2px 2px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: color 140ms ease;
+}
+
+.analytics-tab:hover {
+  color: var(--text-primary);
+}
+
+.tab-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.analytics-tab.is-active {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.analytics-tab.is-active .tab-circle {
+  background-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-panel-center {
+  align-items: center;
+  text-align: center;
+}
+
+.cashflow-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.cashflow-svg {
+  display: block;
+  width: 100%;
+  min-width: 280px;
+  height: auto;
+}
+
+.cf-gridline {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.cf-baseline {
+  stroke: var(--border-control);
+  stroke-width: 1.25;
+}
+
+.cf-axis-text {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  font-family: inherit;
+  font-weight: 500;
+}
+
+.cf-bar-expense {
+  fill: var(--gold-bar);
+}
+
+.cf-bar-income {
+  fill: var(--income);
+}
+
+.cashflow-totals {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.cashflow-total-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cashflow-divider {
+  width: 1px;
+  height: 44px;
+  background-color: var(--border-subtle);
+}
+
+.cf-amount {
+  margin: 0;
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  font-weight: 800;
+}
+
+.cf-expense {
+  color: var(--gold);
+}
+
+.cf-income {
+  color: var(--income);
+}
+
+.cf-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.cf-diff-note {
+  margin: 0;
+  font-size: 0.84375rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cf-diff-note.is-up {
+  color: var(--income);
+}
+
+.cf-diff-note.is-down {
+  color: var(--danger);
+}
+
+.donut-headline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.donut-kicker {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.donut-top-names {
+  margin: 0;
+  font-size: 0.96875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.donut-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-wrap-lg {
+  width: 250px;
+  height: 250px;
+}
+
+.donut-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.donut-track {
+  fill: none;
+  stroke: var(--bg-subtle);
+}
+
+.donut-segment {
+  fill: none;
+  transition: stroke-dasharray 240ms ease;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.donut-center-label {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.donut-center-total {
+  margin-top: 2px;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.donut-center-sub {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* Halaman Analisis Detail */
+.analysis-detail-panel {
+  gap: 20px;
+}
+
+.analysis-header-row {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.analysis-segment {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  width: 100%;
+  max-width: 320px;
+}
+
+.analysis-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.analysis-category-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.analysis-cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.analysis-cat-row:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.analysis-cat-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cat-icon-badge {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.9375rem;
+}
+
+.analysis-cat-info {
+  min-width: 0;
+}
+
+.analysis-cat-name {
+  margin: 0;
+  font-size: 0.96875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.analysis-cat-meta {
+  margin: 2px 0 0;
+  font-size: 0.84375rem;
+  color: var(--text-secondary);
+}
+
+.analysis-cat-amount {
+  font-size: 0.96875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* Status Anggaran & Progress Bar */
+.budget-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.budget-percent-text {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.status-neutral {
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.status-safe {
+  background-color: var(--income-tint);
+  color: var(--income);
+}
+
+.status-warning {
+  background-color: var(--gold-tint);
+  color: var(--gold);
+}
+
+.status-danger {
+  background-color: var(--danger-tint);
+  color: var(--danger);
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--accent);
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.progress-fill.is-safe {
+  background-color: var(--income);
+}
+
+.progress-fill.is-warning {
+  background-color: var(--gold-bar);
+}
+
+.progress-fill.is-danger {
+  background-color: var(--danger);
+}
+
+/* Daftar Ringkas (Ringkasan) */
+.compact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compact-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.compact-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.compact-item-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.compact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compact-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.compact-meta {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.compact-amount {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Filter & Daftar Transaksi */
+.ledger-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ledger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.search-field {
+  position: relative;
+  flex: 1;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.search-input {
+  padding-left: 36px;
+}
+
+.type-segment {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+}
+
+.segment-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+  font-size: 0.875rem;
+}
+
+.segment-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.select-group {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.tx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tx-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tx-row:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.tx-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tx-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tx-title {
+  margin: 0;
+  font-size: 0.96875rem;
+  font-weight: 700;
+}
+
+.category-tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.tx-meta {
+  margin: 0;
+  font-size: 0.84375rem;
+  color: var(--text-secondary);
+}
+
+.tx-right {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tx-amount {
+  font-size: 1.03125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.flow-value {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.flow-income {
+  color: var(--income);
+}
+
+.flow-expense {
+  color: var(--danger);
+}
+
+.tx-actions,
+.icon-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Grid Tagihan & Target Tabungan */
+.bills-grid,
+.goals-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.bill-card,
+.goal-card {
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bill-card.is-paid {
+  opacity: 0.84;
+}
+
+.goal-card {
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.card-row-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.card-meta {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.card-amount {
+  font-size: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.goals-metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.goals-metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-label {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Empty State */
+.empty-inline {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.empty-box {
+  padding: 26px 16px;
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-md);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.empty-desc {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.empty-actions {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Modal & Toast */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: var(--backdrop);
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-modal);
+}
+
+.modal-card-sm {
+  max-width: 420px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.confirm-desc {
+  margin: 0 0 18px;
+  color: var(--text-secondary);
+}
+
+.modal-footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.modal-footer-between {
+  justify-content: space-between;
+}
+
+.modal-footer-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 76px;
+  z-index: 80;
+  pointer-events: none;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--text-primary);
+  color: var(--bg-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-modal);
+}

@@ -130,7 +130,7 @@
         title: "Makan Siang Kantin",
         amount: 22000,
         category: "Makan & Minum",
-        date: `${targetMonth}-03`,
+        date: `${targetMonth}-05`,
         note: "Bayar tunai"
       },
       {
@@ -139,7 +139,7 @@
         title: "Belanja Bahan Makan Kos",
         amount: 185000,
         category: "Makan & Minum",
-        date: `${targetMonth}-04`,
+        date: `${targetMonth}-10`,
         note: "Beras, telur, mie"
       },
       {
@@ -148,7 +148,7 @@
         title: "Print Laporan Praktikum Web",
         amount: 45000,
         category: "Kuliah & Print",
-        date: `${targetMonth}-05`,
+        date: `${targetMonth}-14`,
         note: "Fotokopi kampus"
       },
       {
@@ -157,7 +157,7 @@
         title: "Isi Bensin dan Parkir Kampus",
         amount: 60000,
         category: "Transportasi",
-        date: `${targetMonth}-06`,
+        date: `${targetMonth}-19`,
         note: ""
       },
       {
@@ -166,7 +166,7 @@
         title: "Nongkrong & Kopi Tugas",
         amount: 48000,
         category: "Hiburan",
-        date: `${targetMonth}-07`,
+        date: `${targetMonth}-24`,
         note: "Kerja kelompok"
       }
     ];
