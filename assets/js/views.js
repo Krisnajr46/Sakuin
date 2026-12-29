@@ -134,32 +134,60 @@
     dom.budgetProgressFill.classList.remove("is-safe", "is-warning", "is-danger");
     dom.budgetBadge.className = "status-pill";
     if (summary.budgetStatus === "unset") {
-      dom.budgetCaption.textContent = "Batas pengeluaran belum diatur";
-      dom.budgetBadge.textContent = "Belum Diatur";
+      dom.budgetCaption.textContent = "Catat pemasukan bulan ini untuk melihat rasio";
+      dom.budgetBadge.textContent = "Belum Ada Pemasukan";
       dom.budgetBadge.classList.add("status-neutral");
       dom.budgetPercentText.textContent = "0%";
       dom.budgetProgressFill.style.width = "0%";
       dom.budgetProgressWrap.setAttribute("aria-valuenow", "0");
+      if (summary.committedExpense > 0) {
+        dom.budgetNote.hidden = false;
+        dom.budgetNote.textContent =
+          summary.unpaidTotal > 0
+            ? `Beban berjalan ${Utils.formatRupiah(summary.committedExpense)} (termasuk tagihan belum lunas ${Utils.formatRupiah(summary.unpaidTotal)}).`
+            : `Pengeluaran berjalan ${Utils.formatRupiah(summary.committedExpense)}.`;
+      } else {
+        dom.budgetNote.hidden = true;
+        dom.budgetNote.textContent = "";
+      }
     } else {
       const clamped = Math.min(summary.budgetPercent, 100);
-      dom.budgetCaption.textContent = `${Utils.formatRupiah(summary.expense)} dari ${Utils.formatRupiah(summary.limit)}`;
+      dom.budgetCaption.textContent = `${Utils.formatRupiah(summary.committedExpense)} dari ${Utils.formatRupiah(summary.income)}`;
       dom.budgetPercentText.textContent = `${summary.budgetPercent}%`;
       dom.budgetProgressFill.style.width = `${clamped}%`;
       dom.budgetProgressWrap.setAttribute("aria-valuenow", String(clamped));
 
-      if (summary.budgetStatus === "exceeded") {
-        dom.budgetBadge.textContent = "Melebihi Batas";
+      if (summary.budgetPercent > 100) {
+        dom.budgetBadge.textContent = "Melebihi Pemasukan";
+        dom.budgetBadge.classList.add("status-danger");
+        dom.budgetProgressFill.classList.add("is-danger");
+      } else if (summary.budgetStatus === "exceeded") {
+        dom.budgetBadge.textContent = "Ketat";
         dom.budgetBadge.classList.add("status-danger");
         dom.budgetProgressFill.classList.add("is-danger");
       } else if (summary.budgetStatus === "warning") {
-        dom.budgetBadge.textContent = "Mendekati Batas";
+        dom.budgetBadge.textContent = "Waspada";
         dom.budgetBadge.classList.add("status-warning");
         dom.budgetProgressFill.classList.add("is-warning");
       } else {
-        dom.budgetBadge.textContent = "Aman";
+        dom.budgetBadge.textContent = "Sehat";
         dom.budgetBadge.classList.add("status-safe");
         dom.budgetProgressFill.classList.add("is-safe");
       }
+
+      const parts = [];
+      if (summary.unpaidTotal > 0) {
+        parts.push(`Termasuk tagihan belum lunas ${Utils.formatRupiah(summary.unpaidTotal)}.`);
+      } else if (summary.totalBills > 0) {
+        parts.push("Semua tagihan bulan ini lunas.");
+      }
+      if (summary.disposableAfterBills >= 0) {
+        parts.push(`Ruang aman: ${Utils.formatRupiah(summary.disposableAfterBills)}.`);
+      } else {
+        parts.push(`Defisit: ${Utils.formatRupiah(Math.abs(summary.disposableAfterBills))}.`);
+      }
+      dom.budgetNote.hidden = parts.length === 0;
+      dom.budgetNote.textContent = parts.join(" ");
     }
   }
 
@@ -418,8 +446,7 @@
     dom.exportCsvBtn.disabled = visibleTx.length === 0;
     dom.resetAllBtn.disabled =
       state.transactions.length === 0 &&
-      state.bills.length === 0 &&
-      Object.keys(state.budgets).length === 0;
+      state.bills.length === 0;
 
     if (visibleTx.length === 0) {
       dom.txEmptyState.hidden = false;

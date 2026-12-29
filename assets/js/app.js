@@ -15,7 +15,6 @@
     analysisType: "pengeluaran",
     transactions: [],
     bills: [],
-    budgets: {},
     theme: "light",
     filters: { query: "", type: "all", category: "all", sort: "newest" },
     editingTxId: null,
@@ -98,7 +97,6 @@
     dom.scanRawText = byId("scan-raw-text");
     dom.scanAgainBtn = byId("scan-again-btn");
     dom.overviewEmptyAddBtn = byId("overview-empty-add-btn");
-    dom.openBudgetBtn = byId("open-budget-btn");
     dom.openAddBillBtn = byId("open-add-bill-btn");
     dom.emptyAddBillBtn = byId("empty-add-bill-btn");
 
@@ -134,6 +132,7 @@
     dom.budgetPercentText = byId("budget-percent-text");
     dom.budgetProgressWrap = byId("budget-progress-wrap");
     dom.budgetProgressFill = byId("budget-progress-fill");
+    dom.budgetNote = byId("budget-note");
 
     dom.overviewBillsSubtitle = byId("overview-bills-subtitle");
     dom.overviewBillsEmpty = byId("overview-bills-empty");
@@ -199,13 +198,6 @@
     dom.billNameError = byId("bill-name-error");
     dom.billAmountError = byId("bill-amount-error");
     dom.billDueError = byId("bill-due-error");
-
-    dom.budgetModal = byId("budget-modal");
-    dom.budgetModalMonth = byId("budget-modal-month");
-    dom.budgetForm = byId("budget-form");
-    dom.budgetLimitInput = byId("budget-limit");
-    dom.budgetLimitError = byId("budget-limit-error");
-    dom.clearBudgetBtn = byId("clear-budget-btn");
 
     dom.confirmModal = byId("confirm-modal");
     dom.confirmModalDesc = byId("confirm-modal-desc");
@@ -291,8 +283,7 @@
   }
 
   function renderAll() {
-    const budgetLimit = state.budgets[state.activeMonth] || 0;
-    const summary = Utils.computeMonthSummary(state.transactions, state.bills, budgetLimit, state.activeMonth);
+    const summary = Utils.computeMonthSummary(state.transactions, state.bills, state.activeMonth);
     Views.renderSummary(dom, state, summary);
     Views.renderAnalyticsCard(dom, state, summary);
     Views.renderAnalysisView(dom, state);
@@ -319,7 +310,7 @@
   }
 
   function getOpenModal() {
-    const modals = [dom.txModal, dom.billModal, dom.budgetModal, dom.scanModal, dom.confirmModal];
+    const modals = [dom.txModal, dom.billModal, dom.scanModal, dom.confirmModal];
     return modals.find((m) => !m.hidden) || null;
   }
 
@@ -588,20 +579,11 @@
     openModal(dom.billModal, dom.billName, triggerEl);
   }
 
-  function openBudgetModal(triggerEl) {
-    setFieldError(dom.budgetLimitInput, dom.budgetLimitError, "");
-    dom.budgetModalMonth.textContent = Utils.formatMonthLabel(state.activeMonth);
-    const currentLimit = state.budgets[state.activeMonth];
-    dom.budgetLimitInput.value = currentLimit ? String(currentLimit) : "";
-    dom.clearBudgetBtn.hidden = !currentLimit;
-    openModal(dom.budgetModal, dom.budgetLimitInput, triggerEl);
-  }
-
   function openDeleteConfirm(kind, id, labelText, triggerEl) {
     state.pendingDelete = { kind, id };
     if (kind === "all") {
       dom.confirmModalDesc.textContent =
-        "Semua transaksi, tagihan rutin, dan anggaran yang tersimpan di browser ini akan dihapus permanen.";
+        "Semua transaksi dan tagihan rutin yang tersimpan di browser ini akan dihapus permanen.";
     } else if (kind === "bill") {
       dom.confirmModalDesc.textContent = `Hapus tagihan "${labelText}" dari daftar tagihan rutin?`;
     } else {
@@ -682,30 +664,6 @@
     renderAll();
   }
 
-  function handleBudgetSubmit(event) {
-    event.preventDefault();
-    const limit = Number(dom.budgetLimitInput.value);
-    if (!Number.isFinite(limit) || limit < 1000) {
-      setFieldError(dom.budgetLimitInput, dom.budgetLimitError, "Masukkan batas anggaran minimal Rp 1.000.");
-      return;
-    }
-    state.budgets[state.activeMonth] = limit;
-    const res = Storage.saveBudgets(state.budgets);
-    if (!res.ok) showError(res.error);
-    closeModal(dom.budgetModal);
-    renderAll();
-    showToast("Batas anggaran disimpan.");
-  }
-
-  function handleClearBudget() {
-    delete state.budgets[state.activeMonth];
-    const res = Storage.saveBudgets(state.budgets);
-    if (!res.ok) showError(res.error);
-    closeModal(dom.budgetModal);
-    renderAll();
-    showToast("Batas anggaran bulan ini dihapus.");
-  }
-
   function handleConfirmDelete() {
     if (!state.pendingDelete) return;
     const { kind, id } = state.pendingDelete;
@@ -724,7 +682,6 @@
     } else if (kind === "all") {
       state.transactions = [];
       state.bills = [];
-      state.budgets = {};
       const res = Storage.clearAllData();
       if (!res.ok) showError(res.error);
       showToast("Semua data lokal telah dibersihkan.");
@@ -756,12 +713,10 @@
     const sim = Storage.buildSimulationData(state.activeMonth);
     state.transactions = sim.transactions;
     state.bills = sim.bills;
-    state.budgets = { ...state.budgets, ...sim.budgets };
 
     const failed = [
       Storage.saveTransactions(state.transactions),
-      Storage.saveBills(state.bills),
-      Storage.saveBudgets(state.budgets)
+      Storage.saveBills(state.bills)
     ].find((r) => !r.ok);
     if (failed) showError(failed.error);
     renderAll();
@@ -904,8 +859,6 @@
     dom.emptyAddTxBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
     dom.openAddBillBtn.addEventListener("click", (e) => openBillModalForCreate(e.currentTarget));
     dom.emptyAddBillBtn.addEventListener("click", (e) => openBillModalForCreate(e.currentTarget));
-    dom.openBudgetBtn.addEventListener("click", (e) => openBudgetModal(e.currentTarget));
-    dom.clearBudgetBtn.addEventListener("click", handleClearBudget);
 
     dom.loadDemoBtn.addEventListener("click", handleLoadSimulation);
     dom.overviewLoadDemoBtn.addEventListener("click", handleLoadSimulation);
@@ -917,7 +870,6 @@
     dom.txType.addEventListener("change", (e) => populateTxCategories(e.target.value));
     dom.txForm.addEventListener("submit", handleTxSubmit);
     dom.billForm.addEventListener("submit", handleBillSubmit);
-    dom.budgetForm.addEventListener("submit", handleBudgetSubmit);
     dom.confirmDeleteBtn.addEventListener("click", handleConfirmDelete);
 
     dom.searchInput.addEventListener("input", (e) => {
@@ -991,7 +943,6 @@
     const loaded = Storage.loadAllState();
     state.transactions = loaded.transactions;
     state.bills = loaded.bills;
-    state.budgets = loaded.budgets;
 
     applyTheme(loaded.theme);
     populateCategoryFilter();

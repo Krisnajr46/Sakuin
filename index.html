@@ -255,23 +255,23 @@
             </div>
 
             <div class="overview-secondary">
-              <!-- Anggaran Bulanan -->
+              <!-- Rasio Pengeluaran Otomatis (Cara B: Pengeluaran + Tagihan Belum Lunas vs Pemasukan) -->
               <article class="panel">
                 <div class="panel-header">
                   <div>
-                    <h2 class="panel-title">Anggaran Bulanan</h2>
-                    <p id="budget-caption" class="panel-subtitle">Batas pengeluaran belum diatur</p>
+                    <h2 class="panel-title">Rasio Pengeluaran</h2>
+                    <p id="budget-caption" class="panel-subtitle">Catat pemasukan bulan ini untuk melihat rasio</p>
                   </div>
-                  <button type="button" id="open-budget-btn" class="btn-secondary btn-sm">Atur</button>
                 </div>
 
                 <div class="budget-status-row">
-                  <span id="budget-badge" class="status-pill status-neutral">Belum Diatur</span>
+                  <span id="budget-badge" class="status-pill status-neutral">Belum Ada Pemasukan</span>
                   <span id="budget-percent-text" class="budget-percent-text tabular-nums">0%</span>
                 </div>
                 <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="budget-caption" id="budget-progress-wrap">
                   <div id="budget-progress-fill" class="progress-fill"></div>
                 </div>
+                <p id="budget-note" class="panel-subtitle" hidden></p>
               </article>
 
               <!-- Pratinjau Tagihan Terdekat -->
@@ -572,38 +572,6 @@
         <div class="modal-footer">
           <button type="button" class="btn-secondary" data-close-modal="bill-modal">Batal</button>
           <button type="submit" id="bill-submit-btn" class="btn-primary">Simpan Tagihan</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Atur Anggaran Bulanan -->
-  <div id="budget-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title" hidden>
-    <div class="modal-card modal-card-sm">
-      <div class="modal-header">
-        <h2 id="budget-modal-title" class="modal-title">Atur Batas Anggaran</h2>
-        <button type="button" class="btn-icon modal-close-btn" data-close-modal="budget-modal" aria-label="Tutup formulir anggaran">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-
-      <form id="budget-form" novalidate>
-        <div class="form-grid">
-          <div class="form-field form-field-full">
-            <label for="budget-limit">Batas Pengeluaran Bulan <span id="budget-modal-month"></span> (Rp)</label>
-            <input type="number" id="budget-limit" name="limit" class="text-input" min="1000" step="10000" placeholder="1500000" required>
-            <span id="budget-limit-error" class="field-error" aria-live="polite"></span>
-          </div>
-        </div>
-
-        <div class="modal-footer modal-footer-between">
-          <button type="button" id="clear-budget-btn" class="btn-danger-outline">Hapus Batas</button>
-          <div class="modal-footer-actions">
-            <button type="button" class="btn-secondary" data-close-modal="budget-modal">Batal</button>
-            <button type="submit" class="btn-primary">Simpan Batas</button>
-          </div>
         </div>
       </form>
     </div>

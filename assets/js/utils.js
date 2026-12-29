@@ -271,7 +271,7 @@
     };
   }
 
-  function computeMonthSummary(transactions, bills, budgetLimit, monthKey) {
+  function computeMonthSummary(transactions, bills, monthKey) {
     const monthTx = transactions.filter((tx) => tx.date && tx.date.startsWith(monthKey));
     let income = 0;
     let expense = 0;
@@ -282,16 +282,6 @@
     }
 
     const balance = income - expense;
-    const limit = Number(budgetLimit) || 0;
-
-    let budgetPercent = 0;
-    let budgetStatus = "unset";
-    if (limit > 0) {
-      budgetPercent = Math.round((expense / limit) * 100);
-      if (expense > limit) budgetStatus = "exceeded";
-      else if (budgetPercent >= 75) budgetStatus = "warning";
-      else budgetStatus = "safe";
-    }
 
     let unpaidCount = 0;
     let unpaidTotal = 0;
@@ -310,6 +300,17 @@
       }
     }
 
+    // Rasio Pengeluaran Otomatis (Cara B): (Pengeluaran tercatat + Tagihan belum lunas) / Pemasukan
+    const committedExpense = expense + unpaidTotal;
+    let budgetPercent = 0;
+    let budgetStatus = "unset";
+    if (income > 0) {
+      budgetPercent = Math.round((committedExpense / income) * 100);
+      if (budgetPercent > 85) budgetStatus = "exceeded";
+      else if (budgetPercent > 70) budgetStatus = "warning";
+      else budgetStatus = "safe";
+    }
+
     const remainingDays = getRemainingDaysInMonth(monthKey);
     const disposableAfterBills = balance - unpaidTotal;
     const dailySafe = disposableAfterBills > 0
@@ -321,7 +322,7 @@
       expense,
       balance,
       monthTxCount: monthTx.length,
-      limit,
+      committedExpense,
       budgetPercent,
       budgetStatus,
       unpaidCount,

@@ -4,7 +4,6 @@
   const STORAGE_KEYS = {
     transactions: "sakuin_transactions_v1",
     bills: "sakuin_bills_v1",
-    budgets: "sakuin_budgets_v1",
     theme: "sakuin_theme_v1"
   };
 
@@ -47,7 +46,6 @@
   function loadAllState() {
     const txRes = safeReadJson(STORAGE_KEYS.transactions, []);
     const billsRes = safeReadJson(STORAGE_KEYS.bills, []);
-    const budgetsRes = safeReadJson(STORAGE_KEYS.budgets, {});
 
     let theme = "light";
     try {
@@ -59,14 +57,11 @@
       theme = "light";
     }
 
-    const errors = [txRes.error, billsRes.error, budgetsRes.error].filter(Boolean);
+    const errors = [txRes.error, billsRes.error].filter(Boolean);
 
     return {
       transactions: Array.isArray(txRes.data) ? txRes.data : [],
       bills: Array.isArray(billsRes.data) ? billsRes.data : [],
-      budgets: budgetsRes.data && typeof budgetsRes.data === "object" && !Array.isArray(budgetsRes.data)
-        ? budgetsRes.data
-        : {},
       theme,
       error: errors.length > 0 ? errors[0] : null
     };
@@ -78,10 +73,6 @@
 
   function saveBills(bills) {
     return safeWriteJson(STORAGE_KEYS.bills, bills);
-  }
-
-  function saveBudgets(budgets) {
-    return safeWriteJson(STORAGE_KEYS.budgets, budgets);
   }
 
   function saveTheme(theme) {
@@ -97,7 +88,6 @@
     try {
       global.localStorage.removeItem(STORAGE_KEYS.transactions);
       global.localStorage.removeItem(STORAGE_KEYS.bills);
-      global.localStorage.removeItem(STORAGE_KEYS.budgets);
       return { ok: true };
     } catch (error) {
       return { ok: false, error: "Gagal membersihkan data penyimpanan lokal." };
@@ -187,11 +177,7 @@
       }
     ];
 
-    const budgets = {
-      [targetMonth]: 1500000
-    };
-
-    return { transactions, bills, budgets };
+    return { transactions, bills };
   }
 
   const api = {
@@ -200,7 +186,6 @@
     loadAllState,
     saveTransactions,
     saveBills,
-    saveBudgets,
     saveTheme,
     clearAllData,
     buildSimulationData
