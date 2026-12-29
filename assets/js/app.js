@@ -5,6 +5,8 @@
   const Storage = global.SakuinStorage;
   const Utils = global.SakuinUtils;
   const Views = global.SakuinViews;
+  const ReceiptParser = global.SakuinReceiptParser;
+  const ReceiptOCR = global.SakuinReceiptOCR;
 
   const state = {
     activeView: "overview",
@@ -14,13 +16,11 @@
     transactions: [],
     bills: [],
     budgets: {},
-    goals: [],
     theme: "light",
     filters: { query: "", type: "all", category: "all", sort: "newest" },
     editingTxId: null,
     editingBillId: null,
-    editingGoalId: null,
-    depositGoalId: null,
+    scanType: "pengeluaran",
     pendingDelete: null,
     lastTriggerEl: null
   };
@@ -44,8 +44,7 @@
       overview: byId("view-overview"),
       transactions: byId("view-transactions"),
       analysis: byId("view-analysis"),
-      bills: byId("view-bills"),
-      goals: byId("view-goals")
+      bills: byId("view-bills")
     };
 
     dom.activeMonthInput = byId("active-month");
@@ -58,13 +57,50 @@
     dom.themeLabel = dom.themeToggleBtn.querySelector(".theme-label");
 
     dom.sidebarAddTxBtn = byId("sidebar-add-tx-btn");
+    dom.sidebarScanBtn = byId("sidebar-scan-btn");
+    dom.mobileScanBtn = byId("mobile-scan-btn");
+    dom.txScanBtn = byId("tx-scan-btn");
     dom.openAddTxBtn = byId("open-add-tx-btn");
+
+    dom.scanModal = byId("scan-modal");
+    dom.scanErrorBox = byId("scan-error-box");
+    dom.scanErrorText = byId("scan-error-text");
+    dom.scanCameraFileInput = byId("scan-camera-file-input");
+    dom.scanGalleryInput = byId("scan-gallery-input");
+    dom.scanStageSource = byId("scan-stage-source");
+    dom.scanTypeButtons = Array.from(document.querySelectorAll("[data-scan-type]"));
+    dom.scanTypeSelect = byId("scan-type-select");
+    dom.scanStageCamera = byId("scan-stage-camera");
+    dom.scanStagePreview = byId("scan-stage-preview");
+    dom.scanStageLoading = byId("scan-stage-loading");
+    dom.scanVerifyForm = byId("scan-verify-form");
+    dom.scanOpenCameraBtn = byId("scan-open-camera-btn");
+    dom.scanOpenGalleryBtn = byId("scan-open-gallery-btn");
+    dom.scanVideo = byId("scan-video");
+    dom.scanCancelCameraBtn = byId("scan-cancel-camera-btn");
+    dom.scanCaptureBtn = byId("scan-capture-btn");
+    dom.scanPreviewImg = byId("scan-preview-img");
+    dom.scanRetakeBtn = byId("scan-retake-btn");
+    dom.scanStartOcrBtn = byId("scan-start-ocr-btn");
+    dom.scanLoadingText = byId("scan-loading-text");
+    dom.scanProgressWrap = byId("scan-progress-wrap");
+    dom.scanProgressFill = byId("scan-progress-fill");
+    dom.scanLoadingPct = byId("scan-loading-pct");
+    dom.scanTitle = byId("scan-title");
+    dom.scanAmount = byId("scan-amount");
+    dom.scanDate = byId("scan-date");
+    dom.scanCategory = byId("scan-category");
+    dom.scanNote = byId("scan-note");
+    dom.scanTitleError = byId("scan-title-error");
+    dom.scanAmountError = byId("scan-amount-error");
+    dom.scanDateError = byId("scan-date-error");
+    dom.scanItemsList = byId("scan-items-list");
+    dom.scanRawText = byId("scan-raw-text");
+    dom.scanAgainBtn = byId("scan-again-btn");
     dom.overviewEmptyAddBtn = byId("overview-empty-add-btn");
     dom.openBudgetBtn = byId("open-budget-btn");
     dom.openAddBillBtn = byId("open-add-bill-btn");
     dom.emptyAddBillBtn = byId("empty-add-bill-btn");
-    dom.openAddGoalBtn = byId("open-add-goal-btn");
-    dom.emptyAddGoalBtn = byId("empty-add-goal-btn");
 
     dom.summaryBalance = byId("summary-balance");
     dom.summaryIncome = byId("summary-income");
@@ -103,10 +139,6 @@
     dom.overviewBillsEmpty = byId("overview-bills-empty");
     dom.overviewBillsList = byId("overview-bills-list");
 
-    dom.overviewGoalsSubtitle = byId("overview-goals-subtitle");
-    dom.overviewGoalsEmpty = byId("overview-goals-empty");
-    dom.overviewGoalsList = byId("overview-goals-list");
-
     dom.overviewRecentSubtitle = byId("overview-recent-subtitle");
     dom.overviewLoadDemoBtn = byId("overview-load-demo-btn");
     dom.overviewEmptyDemoBtn = byId("overview-empty-demo-btn");
@@ -140,12 +172,6 @@
     dom.billsEmptyState = byId("bills-empty-state");
     dom.billsList = byId("bills-list");
 
-    dom.goalsSummaryText = byId("goals-summary-text");
-    dom.goalsTotalSaved = byId("goals-total-saved");
-    dom.goalsTotalTarget = byId("goals-total-target");
-    dom.goalsEmptyState = byId("goals-empty-state");
-    dom.goalsList = byId("goals-list");
-
     dom.toast = byId("toast-region");
     dom.storageStatusText = byId("storage-status-text");
 
@@ -173,24 +199,6 @@
     dom.billNameError = byId("bill-name-error");
     dom.billAmountError = byId("bill-amount-error");
     dom.billDueError = byId("bill-due-error");
-
-    dom.goalModal = byId("goal-modal");
-    dom.goalModalTitle = byId("goal-modal-title");
-    dom.goalForm = byId("goal-form");
-    dom.goalName = byId("goal-name");
-    dom.goalTarget = byId("goal-target");
-    dom.goalSaved = byId("goal-saved");
-    dom.goalDeadline = byId("goal-deadline");
-    dom.goalSubmitBtn = byId("goal-submit-btn");
-    dom.goalNameError = byId("goal-name-error");
-    dom.goalTargetError = byId("goal-target-error");
-    dom.goalSavedError = byId("goal-saved-error");
-
-    dom.depositModal = byId("deposit-modal");
-    dom.depositForm = byId("deposit-form");
-    dom.depositGoalLabel = byId("deposit-goal-label");
-    dom.depositAmount = byId("deposit-amount");
-    dom.depositAmountError = byId("deposit-amount-error");
 
     dom.budgetModal = byId("budget-modal");
     dom.budgetModalMonth = byId("budget-modal-month");
@@ -289,7 +297,6 @@
     Views.renderAnalyticsCard(dom, state, summary);
     Views.renderAnalysisView(dom, state);
     Views.renderBills(dom, state, summary);
-    Views.renderGoals(dom, state);
     Views.renderTransactions(dom, state, summary);
   }
 
@@ -301,6 +308,9 @@
   }
 
   function closeModal(modalEl) {
+    if (modalEl === dom.scanModal && ReceiptOCR) {
+      ReceiptOCR.cleanupAll(dom.scanVideo, dom.scanPreviewImg);
+    }
     modalEl.hidden = true;
     if (state.lastTriggerEl && typeof state.lastTriggerEl.focus === "function") {
       state.lastTriggerEl.focus();
@@ -309,8 +319,210 @@
   }
 
   function getOpenModal() {
-    const modals = [dom.txModal, dom.billModal, dom.goalModal, dom.depositModal, dom.budgetModal, dom.confirmModal];
+    const modals = [dom.txModal, dom.billModal, dom.budgetModal, dom.scanModal, dom.confirmModal];
     return modals.find((m) => !m.hidden) || null;
+  }
+
+  // Alur Scan Receipt (Kamera / Galeri -> Preview -> OCR Tesseract.js -> Verifikasi -> Simpan tanpa gambar)
+  function setScanStage(stage) {
+    dom.scanStageSource.hidden = stage !== "source";
+    dom.scanStageCamera.hidden = stage !== "camera";
+    dom.scanStagePreview.hidden = stage !== "preview";
+    dom.scanStageLoading.hidden = stage !== "loading";
+    dom.scanVerifyForm.hidden = stage !== "verify";
+  }
+
+  function setScanError(message) {
+    dom.scanErrorText.textContent = message || "";
+    dom.scanErrorBox.hidden = !message;
+  }
+
+  function setScanType(type) {
+    state.scanType = type === "pemasukan" ? "pemasukan" : "pengeluaran";
+    for (const btn of dom.scanTypeButtons) {
+      const active = btn.dataset.scanType === state.scanType;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    }
+    if (dom.scanTypeSelect) {
+      dom.scanTypeSelect.value = state.scanType;
+    }
+  }
+
+  function populateScanCategories(selected, typeOverride) {
+    const activeType = typeOverride || state.scanType || "pengeluaran";
+    const list = Utils.CATEGORIES[activeType] || Utils.CATEGORIES.pengeluaran;
+    dom.scanCategory.innerHTML = "";
+    for (const cat of list) {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      dom.scanCategory.appendChild(opt);
+    }
+    if (selected && list.includes(selected)) {
+      dom.scanCategory.value = selected;
+    }
+  }
+
+  function resetScanVerifyFields() {
+    dom.scanTitle.value = "";
+    dom.scanAmount.value = "";
+    dom.scanDate.value = "";
+    dom.scanNote.value = "";
+    dom.scanRawText.textContent = "";
+    dom.scanItemsList.innerHTML = "";
+    setFieldError(dom.scanTitle, dom.scanTitleError, "");
+    setFieldError(dom.scanAmount, dom.scanAmountError, "");
+    setFieldError(dom.scanDate, dom.scanDateError, "");
+  }
+
+  function openScanModal(triggerEl) {
+    ReceiptOCR.cleanupAll(dom.scanVideo, dom.scanPreviewImg);
+    setScanError("");
+    setScanType("pengeluaran");
+    resetScanVerifyFields();
+    dom.scanCameraFileInput.value = "";
+    dom.scanGalleryInput.value = "";
+    setScanStage("source");
+    openModal(dom.scanModal, dom.scanTypeButtons[0] || dom.scanOpenCameraBtn, triggerEl);
+  }
+
+  async function handleStartCamera() {
+    setScanError("");
+    if (!ReceiptOCR.supportsLiveCamera()) {
+      dom.scanCameraFileInput.click();
+      return;
+    }
+    setScanStage("camera");
+    try {
+      await ReceiptOCR.startRearCamera(dom.scanVideo);
+    } catch (error) {
+      ReceiptOCR.stopCamera(dom.scanVideo);
+      setScanStage("source");
+      setScanError("Izin kamera ditolak atau tidak tersedia. Gunakan upload galeri atau kamera bawaan perangkat.");
+    }
+  }
+
+  async function handleCapturePhoto() {
+    setScanError("");
+    try {
+      const blob = await ReceiptOCR.captureFrameToBlob(dom.scanVideo);
+      ReceiptOCR.stopCamera(dom.scanVideo);
+      ReceiptOCR.setPreviewImage(blob, dom.scanPreviewImg);
+      setScanStage("preview");
+    } catch (error) {
+      setScanError(error.message || "Gagal mengambil foto dari kamera.");
+    }
+  }
+
+  function handleFileSelected(file) {
+    setScanError("");
+    if (!file) return;
+    if (!file.type || !file.type.startsWith("image/")) {
+      setScanError("File yang dipilih bukan gambar. Gunakan format JPG, PNG, atau WebP.");
+      return;
+    }
+    ReceiptOCR.stopCamera(dom.scanVideo);
+    ReceiptOCR.setPreviewImage(file, dom.scanPreviewImg);
+    setScanStage("preview");
+  }
+
+  async function handleStartOcr() {
+    const blob = ReceiptOCR.getSelectedImage();
+    if (!blob) {
+      setScanError("Belum ada gambar struk untuk dipindai.");
+      setScanStage("source");
+      return;
+    }
+    setScanError("");
+    setScanStage("loading");
+    dom.scanProgressFill.style.width = "5%";
+    dom.scanProgressWrap.setAttribute("aria-valuenow", "5");
+    dom.scanLoadingPct.textContent = "5%";
+
+    try {
+      const rawText = await ReceiptOCR.runOcr(blob, (info) => {
+        dom.scanLoadingText.textContent = info.status;
+        dom.scanProgressFill.style.width = `${info.progress}%`;
+        dom.scanProgressWrap.setAttribute("aria-valuenow", String(info.progress));
+        dom.scanLoadingPct.textContent = `${info.progress}%`;
+      });
+
+      // Buang gambar segera setelah OCR selesai agar memori & storage tetap ringan
+      ReceiptOCR.clearPreviewImage(dom.scanPreviewImg);
+
+      const parsed = ReceiptParser.parseReceiptText(rawText, state.scanType);
+
+      resetScanVerifyFields();
+      dom.scanTypeSelect.value = state.scanType;
+      // Hanya isi dari hasil OCR; biarkan kosong jika tidak terbaca agar pengguna mengisi sendiri
+      dom.scanTitle.value = parsed.storeName || "";
+      dom.scanAmount.value = parsed.total > 0 ? String(parsed.total) : "";
+      dom.scanDate.value = parsed.date || "";
+      populateScanCategories(parsed.category, state.scanType);
+      dom.scanNote.value = parsed.itemsNote || "";
+      dom.scanRawText.textContent = parsed.rawText;
+
+      dom.scanItemsList.innerHTML = "";
+      for (const item of parsed.items) {
+        const li = document.createElement("li");
+        li.textContent = `${item.name} (${Utils.formatRupiah(item.amount)})`;
+        dom.scanItemsList.appendChild(li);
+      }
+
+      if (!parsed.hasUsefulData) {
+        setScanError("Sebagian teks terbaca tetapi nominal atau nama toko belum terdeteksi. Silakan isi manual.");
+      }
+
+      setScanStage("verify");
+      dom.scanTitle.focus();
+    } catch (error) {
+      ReceiptOCR.clearPreviewImage(dom.scanPreviewImg);
+      setScanStage("source");
+      setScanError(error.message || "Gagal memindai struk. Coba gunakan foto yang lebih jelas.");
+    }
+  }
+
+  function handleScanVerifySubmit(event) {
+    event.preventDefault();
+    const title = dom.scanTitle.value.trim();
+    const amount = Number(dom.scanAmount.value);
+    const date = dom.scanDate.value;
+    const category = dom.scanCategory.value;
+    const note = dom.scanNote.value.trim();
+
+    let hasError = false;
+    setFieldError(dom.scanTitle, dom.scanTitleError, title ? "" : "Nama toko atau keterangan wajib diisi.");
+    if (!title) hasError = true;
+    const validAmt = Number.isFinite(amount) && amount > 0;
+    setFieldError(dom.scanAmount, dom.scanAmountError, validAmt ? "" : "Masukkan nominal lebih dari Rp 0.");
+    if (!validAmt) hasError = true;
+    setFieldError(dom.scanDate, dom.scanDateError, date ? "" : "Pilih tanggal transaksi.");
+    if (!date) hasError = true;
+    if (hasError) return;
+
+    const txType = dom.scanTypeSelect.value === "pemasukan" ? "pemasukan" : "pengeluaran";
+    state.transactions.push({
+      id: Utils.createId("tx"),
+      type: txType,
+      title,
+      amount,
+      category,
+      date,
+      note
+    });
+    state.activeMonth = date.slice(0, 7);
+
+    const res = Storage.saveTransactions(state.transactions);
+    if (!res.ok) showError(res.error);
+
+    closeModal(dom.scanModal);
+    renderAll();
+    showToast(
+      txType === "pemasukan"
+        ? "Pemasukan dari bukti berhasil disimpan."
+        : "Pengeluaran dari struk berhasil disimpan."
+    );
   }
 
   // Pembuka modal CRUD
@@ -376,47 +588,6 @@
     openModal(dom.billModal, dom.billName, triggerEl);
   }
 
-  function openGoalModalForCreate(triggerEl) {
-    state.editingGoalId = null;
-    setFieldError(dom.goalName, dom.goalNameError, "");
-    setFieldError(dom.goalTarget, dom.goalTargetError, "");
-    setFieldError(dom.goalSaved, dom.goalSavedError, "");
-    dom.goalModalTitle.textContent = "Tambah Target Tabungan";
-    dom.goalSubmitBtn.textContent = "Simpan Target";
-    dom.goalForm.reset();
-    dom.goalSaved.value = "0";
-    openModal(dom.goalModal, dom.goalName, triggerEl);
-  }
-
-  function openGoalModalForEdit(goalId, triggerEl) {
-    const goal = state.goals.find((item) => item.id === goalId);
-    if (!goal) return;
-    state.editingGoalId = goal.id;
-    setFieldError(dom.goalName, dom.goalNameError, "");
-    setFieldError(dom.goalTarget, dom.goalTargetError, "");
-    setFieldError(dom.goalSaved, dom.goalSavedError, "");
-    dom.goalModalTitle.textContent = "Edit Target Tabungan";
-    dom.goalSubmitBtn.textContent = "Perbarui Target";
-    dom.goalName.value = goal.name;
-    dom.goalTarget.value = goal.targetAmount;
-    dom.goalSaved.value = goal.savedAmount;
-    dom.goalDeadline.value = goal.deadline || "";
-    openModal(dom.goalModal, dom.goalName, triggerEl);
-  }
-
-  function openDepositModal(goalId, triggerEl) {
-    const goal = state.goals.find((item) => item.id === goalId);
-    if (!goal) return;
-    state.depositGoalId = goal.id;
-    setFieldError(dom.depositAmount, dom.depositAmountError, "");
-    const remaining = Math.max(0, Number(goal.targetAmount) - Number(goal.savedAmount));
-    dom.depositGoalLabel.textContent = remaining > 0
-      ? `Target "${goal.name}" masih kurang ${Utils.formatRupiah(remaining)}.`
-      : `Target "${goal.name}" sudah tercapai. Anda tetap dapat menambah tabungan.`;
-    dom.depositForm.reset();
-    openModal(dom.depositModal, dom.depositAmount, triggerEl);
-  }
-
   function openBudgetModal(triggerEl) {
     setFieldError(dom.budgetLimitInput, dom.budgetLimitError, "");
     dom.budgetModalMonth.textContent = Utils.formatMonthLabel(state.activeMonth);
@@ -430,11 +601,9 @@
     state.pendingDelete = { kind, id };
     if (kind === "all") {
       dom.confirmModalDesc.textContent =
-        "Semua transaksi, tagihan rutin, anggaran, dan target tabungan yang tersimpan di browser ini akan dihapus permanen.";
+        "Semua transaksi, tagihan rutin, dan anggaran yang tersimpan di browser ini akan dihapus permanen.";
     } else if (kind === "bill") {
       dom.confirmModalDesc.textContent = `Hapus tagihan "${labelText}" dari daftar tagihan rutin?`;
-    } else if (kind === "goal") {
-      dom.confirmModalDesc.textContent = `Hapus target tabungan "${labelText}"?`;
     } else {
       dom.confirmModalDesc.textContent = `Hapus transaksi "${labelText}" dari catatan bulan ini?`;
     }
@@ -513,61 +682,6 @@
     renderAll();
   }
 
-  function handleGoalSubmit(event) {
-    event.preventDefault();
-    const name = dom.goalName.value.trim();
-    const targetAmount = Number(dom.goalTarget.value);
-    const savedAmount = Number(dom.goalSaved.value || 0);
-    const deadline = dom.goalDeadline.value;
-
-    let hasError = false;
-    setFieldError(dom.goalName, dom.goalNameError, name ? "" : "Nama target wajib diisi.");
-    if (!name) hasError = true;
-    const validTarget = Number.isFinite(targetAmount) && targetAmount >= 1000;
-    setFieldError(dom.goalTarget, dom.goalTargetError, validTarget ? "" : "Minimal target Rp 1.000.");
-    if (!validTarget) hasError = true;
-    const validSaved = Number.isFinite(savedAmount) && savedAmount >= 0;
-    setFieldError(dom.goalSaved, dom.goalSavedError, validSaved ? "" : "Saldo awal tidak boleh negatif.");
-    if (!validSaved) hasError = true;
-    if (hasError) return;
-
-    if (state.editingGoalId) {
-      const idx = state.goals.findIndex((item) => item.id === state.editingGoalId);
-      if (idx !== -1) state.goals[idx] = { ...state.goals[idx], name, targetAmount, savedAmount, deadline };
-      showToast("Target tabungan diperbarui.");
-    } else {
-      state.goals.push({ id: Utils.createId("goal"), name, targetAmount, savedAmount, deadline });
-      showToast("Target tabungan ditambahkan.");
-    }
-
-    const res = Storage.saveGoals(state.goals);
-    if (!res.ok) showError(res.error);
-    state.editingGoalId = null;
-    closeModal(dom.goalModal);
-    renderAll();
-  }
-
-  function handleDepositSubmit(event) {
-    event.preventDefault();
-    const amount = Number(dom.depositAmount.value);
-    if (!Number.isFinite(amount) || amount < 1000) {
-      setFieldError(dom.depositAmount, dom.depositAmountError, "Minimal setoran Rp 1.000.");
-      return;
-    }
-    const goal = state.goals.find((item) => item.id === state.depositGoalId);
-    if (!goal) {
-      closeModal(dom.depositModal);
-      return;
-    }
-    goal.savedAmount = (Number(goal.savedAmount) || 0) + amount;
-    const res = Storage.saveGoals(state.goals);
-    if (!res.ok) showError(res.error);
-    state.depositGoalId = null;
-    closeModal(dom.depositModal);
-    renderAll();
-    showToast(`Setoran ${Utils.formatRupiah(amount)} ditambahkan ke "${goal.name}".`);
-  }
-
   function handleBudgetSubmit(event) {
     event.preventDefault();
     const limit = Number(dom.budgetLimitInput.value);
@@ -607,16 +721,10 @@
       const res = Storage.saveBills(state.bills);
       if (!res.ok) showError(res.error);
       showToast("Tagihan dihapus.");
-    } else if (kind === "goal") {
-      state.goals = state.goals.filter((item) => item.id !== id);
-      const res = Storage.saveGoals(state.goals);
-      if (!res.ok) showError(res.error);
-      showToast("Target tabungan dihapus.");
     } else if (kind === "all") {
       state.transactions = [];
       state.bills = [];
       state.budgets = {};
-      state.goals = [];
       const res = Storage.clearAllData();
       if (!res.ok) showError(res.error);
       showToast("Semua data lokal telah dibersihkan.");
@@ -649,13 +757,11 @@
     state.transactions = sim.transactions;
     state.bills = sim.bills;
     state.budgets = { ...state.budgets, ...sim.budgets };
-    state.goals = sim.goals;
 
     const failed = [
       Storage.saveTransactions(state.transactions),
       Storage.saveBills(state.bills),
-      Storage.saveBudgets(state.budgets),
-      Storage.saveGoals(state.goals)
+      Storage.saveBudgets(state.budgets)
     ].find((r) => !r.ok);
     if (failed) showError(failed.error);
     renderAll();
@@ -706,11 +812,6 @@
     else if (action === "delete-bill") {
       const bill = state.bills.find((item) => item.id === id);
       if (bill) openDeleteConfirm("bill", id, bill.name, btn);
-    } else if (action === "deposit-goal") openDepositModal(id, btn);
-    else if (action === "edit-goal") openGoalModalForEdit(id, btn);
-    else if (action === "delete-goal") {
-      const goal = state.goals.find((item) => item.id === id);
-      if (goal) openDeleteConfirm("goal", id, goal.name, btn);
     }
   }
 
@@ -765,13 +866,44 @@
     dom.analysisEmptyAddBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
 
     dom.sidebarAddTxBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
+    dom.sidebarScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
+    dom.mobileScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
+    dom.txScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
     dom.openAddTxBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
+
+    for (const btn of dom.scanTypeButtons) {
+      btn.addEventListener("click", () => setScanType(btn.dataset.scanType));
+    }
+    dom.scanTypeSelect.addEventListener("change", (e) => {
+      setScanType(e.target.value);
+      populateScanCategories("", state.scanType);
+    });
+    dom.scanOpenCameraBtn.addEventListener("click", handleStartCamera);
+    dom.scanOpenGalleryBtn.addEventListener("click", () => dom.scanGalleryInput.click());
+    dom.scanCameraFileInput.addEventListener("change", (e) => handleFileSelected(e.target.files[0]));
+    dom.scanGalleryInput.addEventListener("change", (e) => handleFileSelected(e.target.files[0]));
+    dom.scanCancelCameraBtn.addEventListener("click", () => {
+      ReceiptOCR.stopCamera(dom.scanVideo);
+      setScanStage("source");
+    });
+    dom.scanCaptureBtn.addEventListener("click", handleCapturePhoto);
+    dom.scanRetakeBtn.addEventListener("click", () => {
+      ReceiptOCR.clearPreviewImage(dom.scanPreviewImg);
+      dom.scanCameraFileInput.value = "";
+      dom.scanGalleryInput.value = "";
+      setScanStage("source");
+    });
+    dom.scanAgainBtn.addEventListener("click", () => {
+      setScanError("");
+      resetScanVerifyFields();
+      setScanStage("source");
+    });
+    dom.scanStartOcrBtn.addEventListener("click", handleStartOcr);
+    dom.scanVerifyForm.addEventListener("submit", handleScanVerifySubmit);
     dom.overviewEmptyAddBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
     dom.emptyAddTxBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
     dom.openAddBillBtn.addEventListener("click", (e) => openBillModalForCreate(e.currentTarget));
     dom.emptyAddBillBtn.addEventListener("click", (e) => openBillModalForCreate(e.currentTarget));
-    dom.openAddGoalBtn.addEventListener("click", (e) => openGoalModalForCreate(e.currentTarget));
-    dom.emptyAddGoalBtn.addEventListener("click", (e) => openGoalModalForCreate(e.currentTarget));
     dom.openBudgetBtn.addEventListener("click", (e) => openBudgetModal(e.currentTarget));
     dom.clearBudgetBtn.addEventListener("click", handleClearBudget);
 
@@ -785,8 +917,6 @@
     dom.txType.addEventListener("change", (e) => populateTxCategories(e.target.value));
     dom.txForm.addEventListener("submit", handleTxSubmit);
     dom.billForm.addEventListener("submit", handleBillSubmit);
-    dom.goalForm.addEventListener("submit", handleGoalSubmit);
-    dom.depositForm.addEventListener("submit", handleDepositSubmit);
     dom.budgetForm.addEventListener("submit", handleBudgetSubmit);
     dom.confirmDeleteBtn.addEventListener("click", handleConfirmDelete);
 
@@ -818,7 +948,6 @@
     dom.txList.addEventListener("click", handleDelegatedAction);
     dom.overviewTxList.addEventListener("click", handleDelegatedAction);
     dom.billsList.addEventListener("click", handleDelegatedAction);
-    dom.goalsList.addEventListener("click", handleDelegatedAction);
 
     document.addEventListener("click", (e) => {
       const closeBtn = e.target.closest("[data-close-modal]");
@@ -863,7 +992,6 @@
     state.transactions = loaded.transactions;
     state.bills = loaded.bills;
     state.budgets = loaded.budgets;
-    state.goals = loaded.goals;
 
     applyTheme(loaded.theme);
     populateCategoryFilter();

@@ -5,7 +5,6 @@
     transactions: "sakuin_transactions_v1",
     bills: "sakuin_bills_v1",
     budgets: "sakuin_budgets_v1",
-    goals: "sakuin_goals_v1",
     theme: "sakuin_theme_v1"
   };
 
@@ -49,7 +48,6 @@
     const txRes = safeReadJson(STORAGE_KEYS.transactions, []);
     const billsRes = safeReadJson(STORAGE_KEYS.bills, []);
     const budgetsRes = safeReadJson(STORAGE_KEYS.budgets, {});
-    const goalsRes = safeReadJson(STORAGE_KEYS.goals, []);
 
     let theme = "light";
     try {
@@ -61,7 +59,7 @@
       theme = "light";
     }
 
-    const errors = [txRes.error, billsRes.error, budgetsRes.error, goalsRes.error].filter(Boolean);
+    const errors = [txRes.error, billsRes.error, budgetsRes.error].filter(Boolean);
 
     return {
       transactions: Array.isArray(txRes.data) ? txRes.data : [],
@@ -69,7 +67,6 @@
       budgets: budgetsRes.data && typeof budgetsRes.data === "object" && !Array.isArray(budgetsRes.data)
         ? budgetsRes.data
         : {},
-      goals: Array.isArray(goalsRes.data) ? goalsRes.data : [],
       theme,
       error: errors.length > 0 ? errors[0] : null
     };
@@ -87,10 +84,6 @@
     return safeWriteJson(STORAGE_KEYS.budgets, budgets);
   }
 
-  function saveGoals(goals) {
-    return safeWriteJson(STORAGE_KEYS.goals, goals);
-  }
-
   function saveTheme(theme) {
     try {
       global.localStorage.setItem(STORAGE_KEYS.theme, theme);
@@ -105,7 +98,6 @@
       global.localStorage.removeItem(STORAGE_KEYS.transactions);
       global.localStorage.removeItem(STORAGE_KEYS.bills);
       global.localStorage.removeItem(STORAGE_KEYS.budgets);
-      global.localStorage.removeItem(STORAGE_KEYS.goals);
       return { ok: true };
     } catch (error) {
       return { ok: false, error: "Gagal membersihkan data penyimpanan lokal." };
@@ -199,24 +191,7 @@
       [targetMonth]: 1500000
     };
 
-    const goals = [
-      {
-        id: "sim_goal_1",
-        name: "Dana Darurat Anak Kos",
-        targetAmount: 1500000,
-        savedAmount: 650000,
-        deadline: `${targetMonth}-28`
-      },
-      {
-        id: "sim_goal_2",
-        name: "Servis Motor Semester",
-        targetAmount: 500000,
-        savedAmount: 200000,
-        deadline: ""
-      }
-    ];
-
-    return { transactions, bills, budgets, goals };
+    return { transactions, bills, budgets };
   }
 
   const api = {
@@ -226,7 +201,6 @@
     saveTransactions,
     saveBills,
     saveBudgets,
-    saveGoals,
     saveTheme,
     clearAllData,
     buildSimulationData

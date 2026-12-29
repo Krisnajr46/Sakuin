@@ -57,10 +57,6 @@
     bills: {
       title: "Tagihan Rutin",
       subtitle: "Kelola sewa kos, listrik, dan langganan bulanan agar tidak terlewat"
-    },
-    goals: {
-      title: "Target Tabungan",
-      subtitle: "Sisihkan uang saku secara bertahap untuk tujuan penting Anda"
     }
   };
 

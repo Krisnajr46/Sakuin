@@ -1,4 +1,4 @@
-/* Modul khusus render tampilan tiap halaman: Ringkasan, Analisis, Transaksi, Tagihan, Target Tabungan */
+/* Modul khusus render tampilan tiap halaman: Ringkasan, Analisis, Transaksi, Tagihan */
 (function (global) {
   "use strict";
 
@@ -392,111 +392,6 @@
     }
   }
 
-  function renderGoals(dom, state) {
-    dom.goalsList.innerHTML = "";
-    dom.overviewGoalsList.innerHTML = "";
-
-    let totalSaved = 0;
-    let totalTarget = 0;
-    for (const g of state.goals) {
-      totalSaved += Number(g.savedAmount) || 0;
-      totalTarget += Number(g.targetAmount) || 0;
-    }
-
-    dom.goalsTotalSaved.textContent = Utils.formatRupiah(totalSaved);
-    dom.goalsTotalTarget.textContent = Utils.formatRupiah(totalTarget);
-
-    if (state.goals.length === 0) {
-      dom.goalsEmptyState.hidden = false;
-      dom.overviewGoalsEmpty.hidden = false;
-      dom.goalsSummaryText.textContent = "Belum ada dana terkumpul";
-      dom.overviewGoalsSubtitle.textContent = "Belum ada target dibuat";
-      return;
-    }
-
-    dom.goalsEmptyState.hidden = true;
-    dom.overviewGoalsEmpty.hidden = true;
-    const totalPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
-    dom.goalsSummaryText.textContent = `${state.goals.length} target aktif (${totalPct}% tercapai)`;
-    dom.overviewGoalsSubtitle.textContent = `${Utils.formatRupiah(totalSaved)} terkumpul`;
-
-    for (const goal of state.goals) {
-      const saved = Number(goal.savedAmount) || 0;
-      const target = Number(goal.targetAmount) || 1;
-      const pct = Math.min(100, Math.round((saved / target) * 100));
-      const isDone = saved >= target;
-
-      const li = document.createElement("li");
-      li.className = "goal-card";
-
-      const top = document.createElement("div");
-      top.className = "card-row-top";
-      const left = document.createElement("div");
-      const name = document.createElement("p");
-      name.className = "card-name";
-      name.textContent = goal.name;
-      const meta = document.createElement("p");
-      meta.className = "card-meta";
-      meta.textContent = goal.deadline ? `Target: ${Utils.formatDateDisplay(goal.deadline)}` : "Tanpa batas tanggal";
-      left.append(name, meta);
-
-      const badge = document.createElement("span");
-      badge.className = `status-pill ${isDone ? "status-safe" : "status-warning"}`;
-      badge.textContent = isDone ? "Tercapai" : `${pct}%`;
-      top.append(left, badge);
-
-      const track = document.createElement("div");
-      track.className = "progress-track";
-      const fill = document.createElement("div");
-      fill.className = `progress-fill ${isDone ? "is-safe" : "is-warning"}`;
-      fill.style.width = `${pct}%`;
-      track.appendChild(fill);
-
-      const figures = document.createElement("p");
-      figures.className = "card-meta tabular-nums";
-      figures.textContent = `${Utils.formatRupiah(saved)} dari ${Utils.formatRupiah(target)}`;
-
-      const actions = document.createElement("div");
-      actions.className = "card-actions";
-      const depositBtn = document.createElement("button");
-      depositBtn.type = "button";
-      depositBtn.className = "btn-secondary btn-sm";
-      depositBtn.dataset.action = "deposit-goal";
-      depositBtn.dataset.id = goal.id;
-      depositBtn.textContent = "Setor Dana";
-
-      actions.append(depositBtn, createActionIcons("edit-goal", "delete-goal", goal.id, `target ${goal.name}`));
-      li.append(top, track, figures, actions);
-      dom.goalsList.appendChild(li);
-    }
-
-    for (const goal of state.goals.slice(0, 2)) {
-      const saved = Number(goal.savedAmount) || 0;
-      const target = Number(goal.targetAmount) || 1;
-      const pct = Math.min(100, Math.round((saved / target) * 100));
-      const li = document.createElement("li");
-      li.className = "compact-item compact-item-col";
-      const top = document.createElement("div");
-      top.className = "compact-top";
-      const title = document.createElement("p");
-      title.className = "compact-title";
-      title.textContent = goal.name;
-      const pctText = document.createElement("span");
-      pctText.className = "compact-meta tabular-nums";
-      pctText.textContent = `${pct}%`;
-      top.append(title, pctText);
-
-      const track = document.createElement("div");
-      track.className = "progress-track";
-      const fill = document.createElement("div");
-      fill.className = `progress-fill ${saved >= target ? "is-safe" : "is-warning"}`;
-      fill.style.width = `${pct}%`;
-      track.appendChild(fill);
-      li.append(top, track);
-      dom.overviewGoalsList.appendChild(li);
-    }
-  }
-
   function renderTransactions(dom, state, summary) {
     const visibleTx = Utils.filterAndSortTransactions(state.transactions, state.activeMonth, state.filters);
     const monthRecent = Utils.filterAndSortTransactions(state.transactions, state.activeMonth, {
@@ -524,7 +419,6 @@
     dom.resetAllBtn.disabled =
       state.transactions.length === 0 &&
       state.bills.length === 0 &&
-      state.goals.length === 0 &&
       Object.keys(state.budgets).length === 0;
 
     if (visibleTx.length === 0) {
@@ -566,7 +460,6 @@
     renderAnalyticsCard,
     renderAnalysisView,
     renderBills,
-    renderGoals,
     renderTransactions
   };
 })(typeof window !== "undefined" ? window : globalThis);

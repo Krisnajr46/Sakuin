@@ -136,7 +136,7 @@ html[data-theme="dark"] .brand-logo {
   bottom: 0;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background-color: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
   padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
@@ -182,12 +182,7 @@ html[data-theme="dark"] .brand-logo {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .goals-metrics {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .bills-grid,
-  .goals-grid {
+  .bills-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
