@@ -209,7 +209,7 @@
       dom.cfTotalIncome.textContent = Utils.formatRupiah(summary.income);
 
       const prevMonth = Utils.shiftMonth(state.activeMonth, -1);
-      const prevSummary = Utils.computeMonthSummary(state.transactions, state.bills, 0, prevMonth);
+      const prevSummary = Utils.computeMonthSummary(state.transactions, state.bills, prevMonth);
       if (prevSummary.monthTxCount > 0) {
         const diff = summary.balance - prevSummary.balance;
         dom.cfDiffNote.hidden = false;
