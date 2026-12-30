@@ -43,7 +43,7 @@
 
   const VIEW_META = {
     overview: {
-      title: "Ringkasan Keuangan",
+      title: "Dashboard",
       subtitle: "Pantau saldo, jatah harian, dan tagihan kos bulan ini"
     },
     transactions: {

@@ -7,6 +7,8 @@
   const Views = global.SakuinViews;
   const ReceiptParser = global.SakuinReceiptParser;
   const ReceiptOCR = global.SakuinReceiptOCR;
+  const Sidebar = global.SakuinSidebar;
+  const Fab = global.SakuinFab;
 
   const state = {
     activeView: "overview",
@@ -55,7 +57,6 @@
     dom.mobileThemeBtn = byId("mobile-theme-btn");
     dom.themeLabel = dom.themeToggleBtn.querySelector(".theme-label");
 
-    dom.sidebarAddTxBtn = byId("sidebar-add-tx-btn");
     dom.sidebarScanBtn = byId("sidebar-scan-btn");
     dom.mobileScanBtn = byId("mobile-scan-btn");
     dom.txScanBtn = byId("tx-scan-btn");
@@ -67,6 +68,7 @@
     dom.scanCameraFileInput = byId("scan-camera-file-input");
     dom.scanGalleryInput = byId("scan-gallery-input");
     dom.scanStageSource = byId("scan-stage-source");
+    dom.scanSourceGrid = dom.scanStageSource.querySelector(".scan-source-grid");
     dom.scanTypeButtons = Array.from(document.querySelectorAll("[data-scan-type]"));
     dom.scanTypeSelect = byId("scan-type-select");
     dom.scanStageCamera = byId("scan-stage-camera");
@@ -367,15 +369,29 @@
     setFieldError(dom.scanDate, dom.scanDateError, "");
   }
 
-  function openScanModal(triggerEl) {
+  function openScanModal(triggerEl, preferredSource) {
     ReceiptOCR.cleanupAll(dom.scanVideo, dom.scanPreviewImg);
     setScanError("");
     setScanType("pengeluaran");
     resetScanVerifyFields();
     dom.scanCameraFileInput.value = "";
     dom.scanGalleryInput.value = "";
+
+    const showCameraOnly = preferredSource === "camera";
+    const showGalleryOnly = preferredSource === "gallery";
+    dom.scanOpenCameraBtn.hidden = showGalleryOnly;
+    dom.scanOpenGalleryBtn.hidden = showCameraOnly;
+    if (dom.scanSourceGrid) {
+      dom.scanSourceGrid.classList.toggle("is-single", showCameraOnly || showGalleryOnly);
+    }
+
     setScanStage("source");
-    openModal(dom.scanModal, dom.scanTypeButtons[0] || dom.scanOpenCameraBtn, triggerEl);
+    const focusEl = showGalleryOnly
+      ? dom.scanOpenGalleryBtn
+      : showCameraOnly
+        ? dom.scanOpenCameraBtn
+        : dom.scanTypeButtons[0] || dom.scanOpenCameraBtn;
+    openModal(dom.scanModal, focusEl, triggerEl);
   }
 
   async function handleStartCamera() {
@@ -820,11 +836,10 @@
     }
     dom.analysisEmptyAddBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
 
-    dom.sidebarAddTxBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
-    dom.sidebarScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
-    dom.mobileScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
-    dom.txScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
-    dom.openAddTxBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
+    if (dom.sidebarScanBtn) dom.sidebarScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
+    if (dom.mobileScanBtn) dom.mobileScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
+    if (dom.txScanBtn) dom.txScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
+    if (dom.openAddTxBtn) dom.openAddTxBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
 
     for (const btn of dom.scanTypeButtons) {
       btn.addEventListener("click", () => setScanType(btn.dataset.scanType));
@@ -948,6 +963,53 @@
     populateCategoryFilter();
     populateTxCategories("pengeluaran");
     bindEvents();
+
+    if (Sidebar && typeof Sidebar.init === "function") {
+      Sidebar.init();
+    }
+
+    if (Fab && typeof Fab.create === "function") {
+      Fab.create({
+        id: "quick-action-fab",
+        openLabel: "Buka menu aksi cepat",
+        closeLabel: "Tutup menu aksi cepat",
+        menuLabel: "Menu aksi cepat Sakuin",
+        items: [
+          {
+            id: "fab-upload-image",
+            label: "Upload Gambar",
+            iconSvg:
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.9"/>' +
+              '<circle cx="8.5" cy="9.5" r="1.5" stroke="currentColor" stroke-width="1.7"/>' +
+              '<path d="M21 16l-5-5-4 4-2-2-7 7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+              "</svg>",
+            onSelect: (trigger) => openScanModal(trigger, "gallery")
+          },
+          {
+            id: "fab-take-photo",
+            label: "Ambil Foto",
+            iconSvg:
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' +
+              '<circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.9"/>' +
+              "</svg>",
+            onSelect: (trigger) => openScanModal(trigger, "camera")
+          },
+          {
+            id: "fab-add-tx",
+            label: "Catat Transaksi",
+            variant: "primary",
+            iconSvg:
+              '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+              '<path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' +
+              "</svg>",
+            onSelect: (trigger) => openTxModalForCreate(trigger)
+          }
+        ]
+      });
+    }
 
     if (loaded.error) {
       showError(loaded.error);

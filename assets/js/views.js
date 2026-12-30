@@ -1,4 +1,4 @@
-/* Modul khusus render tampilan tiap halaman: Ringkasan, Analisis, Transaksi, Tagihan */
+/* Modul khusus render tampilan tiap halaman: Dashboard, Analisis, Transaksi, Tagihan */
 (function (global) {
   "use strict";
 
