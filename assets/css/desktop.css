@@ -1,90 +1,39 @@
-/* Collapsible Sidebar (Desktop klik logo) & Slide-in Drawer (Mobile/Tablet) */
-.sidebar-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 48;
-  background-color: var(--backdrop);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 220ms ease;
-}
-
-.sidebar-backdrop.is-open {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.sidebar-brand-block {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.sidebar-brand-btn {
-  border: 0;
-  background: transparent;
-  padding: 2px;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  transition: opacity 150ms ease;
-}
-
-.sidebar-brand-btn:hover {
-  opacity: 0.85;
-}
-
-.sidebar-brand-btn:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.brand-logo-icon {
-  display: none;
-}
-
-.sidebar-drawer-close-btn {
-  flex-shrink: 0;
-}
-
-.mobile-brand-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Drawer pada layar mobile & tablet (< 1024px) */
-@media (max-width: 1023px) {
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    z-index: 50;
-    width: min(280px, 84vw);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
-    background-color: var(--bg-surface);
-    border-right: 1px solid var(--border-subtle);
-    box-shadow: 0 20px 44px rgba(20, 33, 61, 0.22);
-    transform: translateX(-105%);
-    visibility: hidden;
-    transition:
-      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 240ms ease;
-    overflow-y: auto;
+/* Tata letak khusus Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  .app-shell {
+    flex-direction: row;
   }
 
-  .sidebar.is-drawer-open {
-    transform: translateX(0);
-    visibility: visible;
+  /* Sembunyikan elemen khusus mobile */
+  .sidebar-backdrop,
+  .sidebar-drawer-close-btn,
+  .mobile-brand,
+  .mobile-only,
+  .mobile-cta,
+  .bottom-nav {
+    display: none;
+  }
+
+  /* Sidebar kiri desktop */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    width: 256px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px 16px;
+    background-color: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    transition:
+      width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sidebar-brand {
+    padding-inline: 4px;
   }
 
   .sidebar-nav {
@@ -106,7 +55,7 @@
   .nav-item {
     position: relative;
     width: 100%;
-    min-height: 46px;
+    min-height: 44px;
     padding: 0 12px;
     border: 0;
     border-radius: var(--radius-md);
@@ -120,6 +69,11 @@
     font-weight: 600;
     text-align: left;
     transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .nav-item svg,
+  .sidebar-theme-btn svg {
+    flex-shrink: 0;
   }
 
   .nav-item:hover {
@@ -177,27 +131,8 @@
     color: var(--text-secondary);
     text-align: center;
   }
-}
 
-/* Mode Collapsible Icon-Rail pada desktop (>= 1024px) */
-@media (min-width: 1024px) {
-  .sidebar-backdrop,
-  .sidebar-drawer-close-btn {
-    display: none;
-  }
-
-  .sidebar {
-    transition:
-      width 220ms cubic-bezier(0.22, 1, 0.36, 1),
-      padding 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .nav-item svg,
-  .sidebar-theme-btn svg {
-    flex-shrink: 0;
-  }
-
-  /* Keadaan diciutkan */
+  /* Mode sidebar diciutkan (klik logo Sakuin) */
   .app-shell.is-sidebar-collapsed .sidebar {
     width: 76px;
     padding-inline: 12px;
@@ -297,12 +232,46 @@
     opacity: 1;
     transform: translateY(-50%) translateX(0);
   }
+
+  /* Workspace & grid utama desktop */
+  .workspace {
+    padding-bottom: 0;
+  }
+
+  .topbar-inner {
+    padding: 18px 28px;
+    flex-wrap: nowrap;
+  }
+
+  .main-content {
+    padding: 24px 28px 44px;
+  }
+
+  .overview-columns {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+
+  .filter-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .type-segment {
+    min-width: 240px;
+  }
+
+  .select-group {
+    min-width: 340px;
+  }
+
+  .toast {
+    bottom: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
-  .sidebar-backdrop,
-  .sidebar-brand-btn,
   .app-shell.is-sidebar-collapsed [data-tooltip]::after {
     transition: none;
   }

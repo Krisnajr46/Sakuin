@@ -54,13 +54,10 @@
     dom.prevMonthBtn = byId("prev-month-btn");
     dom.nextMonthBtn = byId("next-month-btn");
     dom.themeToggleBtn = byId("theme-toggle-btn");
-    dom.mobileThemeBtn = byId("mobile-theme-btn");
     dom.themeLabel = dom.themeToggleBtn.querySelector(".theme-label");
 
     dom.sidebarScanBtn = byId("sidebar-scan-btn");
-    dom.mobileScanBtn = byId("mobile-scan-btn");
     dom.txScanBtn = byId("tx-scan-btn");
-    dom.openAddTxBtn = byId("open-add-tx-btn");
 
     dom.scanModal = byId("scan-modal");
     dom.scanErrorBox = byId("scan-error-box");
@@ -231,7 +228,6 @@
     const isDark = state.theme === "dark";
     dom.themeToggleBtn.setAttribute("aria-pressed", String(isDark));
     dom.themeToggleBtn.setAttribute("aria-label", isDark ? "Aktifkan tema terang" : "Aktifkan tema gelap");
-    dom.mobileThemeBtn.setAttribute("aria-pressed", String(isDark));
     dom.themeLabel.textContent = isDark ? "Tema Terang" : "Tema Gelap";
   }
 
@@ -815,7 +811,6 @@
       renderAll();
     };
     dom.themeToggleBtn.addEventListener("click", toggleTheme);
-    dom.mobileThemeBtn.addEventListener("click", toggleTheme);
 
     for (const btn of dom.chartModeButtons) {
       btn.addEventListener("click", () => {
@@ -837,9 +832,7 @@
     dom.analysisEmptyAddBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
 
     if (dom.sidebarScanBtn) dom.sidebarScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
-    if (dom.mobileScanBtn) dom.mobileScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
     if (dom.txScanBtn) dom.txScanBtn.addEventListener("click", (e) => openScanModal(e.currentTarget));
-    if (dom.openAddTxBtn) dom.openAddTxBtn.addEventListener("click", (e) => openTxModalForCreate(e.currentTarget));
 
     for (const btn of dom.scanTypeButtons) {
       btn.addEventListener("click", () => setScanType(btn.dataset.scanType));

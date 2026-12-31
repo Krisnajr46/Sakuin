@@ -1,7 +1,7 @@
-/* Entry point CSS Sakuin: memuat seluruh modul gaya secara berurutan */
-@import url("./base.css");
-@import url("./components.css");
-@import url("./layout.css");
-@import url("./receipt.css");
-@import url("./sidebar.css");
-@import url("./fab.css");
+/* Entry point CSS Sakuin: shared -> komponen -> mobile -> desktop */
+@import url("./base.css?v=20261230");
+@import url("./components.css?v=20261230");
+@import url("./receipt.css?v=20261230");
+@import url("./fab.css?v=20261231");
+@import url("./mobile.css?v=20261231");
+@import url("./desktop.css?v=20261230");

@@ -1,12 +1,8 @@
-/* Kerangka halaman: sidebar desktop, topbar, konten utama, dan navigasi bawah mobile */
+/* Tata letak dasar & tampilan khusus Handphone / Tablet (< 1024px) */
 .app-shell {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-}
-
-.sidebar {
-  display: none;
 }
 
 .workspace {
@@ -14,7 +10,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-bottom: 78px;
+  padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px));
 }
 
 .brand-logo {
@@ -28,6 +24,44 @@
 
 .brand-logo-mobile {
   height: 36px;
+}
+
+.brand-logo-icon {
+  display: none;
+}
+
+.sidebar-brand-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sidebar-brand-btn {
+  border: 0;
+  background: transparent;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  transition: opacity 150ms ease;
+}
+
+.sidebar-brand-btn:hover {
+  opacity: 0.85;
+}
+
+.sidebar-brand-btn:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sidebar-drawer-close-btn {
+  flex-shrink: 0;
 }
 
 .topbar {
@@ -46,6 +80,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.mobile-brand-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .topbar-heading-group {
@@ -93,6 +133,10 @@
   font-weight: 600;
   padding: 6px 6px;
   min-height: 40px;
+  min-width: 136px;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .main-content {
@@ -124,6 +168,7 @@
   gap: 18px;
 }
 
+/* Navigasi bawah mobile */
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -159,91 +204,48 @@
   background-color: var(--accent-tint);
 }
 
-/* Breakpoint tablet */
-@media (min-width: 640px) {
-  .topbar-inner {
-    padding: 16px 24px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .main-content {
-    padding: 20px 24px 36px;
-  }
-
-  .hero-stats {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .bills-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .ledger-top,
-  .analysis-header-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .analysis-body {
-    grid-template-columns: 280px 1fr;
-    align-items: start;
-  }
-
-  .select-group {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .tx-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding-inline: 8px;
-  }
-
-  .tx-right {
-    justify-content: flex-end;
-    padding-left: 0;
-  }
-
-  .form-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .form-field-full {
-    grid-column: 1 / -1;
-  }
+/* Slide-in Drawer Sidebar pada handphone & tablet (< 1024px) */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  background-color: var(--backdrop);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
 }
 
-/* Breakpoint desktop dengan sidebar kiri */
-@media (min-width: 1024px) {
-  .app-shell {
-    flex-direction: row;
-  }
+.sidebar-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
 
+@media (max-width: 1023px) {
   .sidebar {
-    position: sticky;
+    position: fixed;
     top: 0;
-    height: 100dvh;
-    width: 256px;
-    flex-shrink: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    width: min(280px, 84vw);
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding: 20px 16px;
+    gap: 16px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
     background-color: var(--bg-surface);
     border-right: 1px solid var(--border-subtle);
+    box-shadow: 0 20px 44px rgba(20, 33, 61, 0.22);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 240ms ease;
+    overflow-y: auto;
   }
 
-  .sidebar-brand {
-    padding-inline: 4px;
-  }
-
-  .sidebar-cta {
-    width: 100%;
+  .sidebar.is-drawer-open {
+    transform: translateX(0);
+    visibility: visible;
   }
 
   .sidebar-nav {
@@ -265,7 +267,7 @@
   .nav-item {
     position: relative;
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
     padding: 0 12px;
     border: 0;
     border-radius: var(--radius-md);
@@ -336,46 +338,71 @@
     color: var(--text-secondary);
     text-align: center;
   }
+}
 
-  .workspace {
-    padding-bottom: 0;
-  }
-
-  .mobile-brand,
-  .mobile-only,
-  .mobile-cta,
-  .bottom-nav {
-    display: none;
-  }
-
+/* Penyesuaian layar tablet (640px - 1023px) */
+@media (min-width: 640px) {
   .topbar-inner {
-    padding: 18px 28px;
-    flex-wrap: nowrap;
+    padding: 16px 24px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .main-content {
-    padding: 24px 28px 44px;
+    padding: 20px 24px 36px;
   }
 
-  .overview-columns {
-    grid-template-columns: 1.4fr 1fr;
+  .hero-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .bills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ledger-top,
+  .analysis-header-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .analysis-body {
+    grid-template-columns: 280px 1fr;
     align-items: start;
   }
 
-  .filter-bar {
+  .select-group {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tx-row {
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
+    padding-inline: 8px;
   }
 
-  .type-segment {
-    min-width: 240px;
+  .tx-right {
+    justify-content: flex-end;
+    padding-left: 0;
   }
 
-  .select-group {
-    min-width: 340px;
+  .form-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .toast {
-    bottom: 20px;
+  .form-field-full {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar-backdrop,
+  .sidebar-brand-btn {
+    transition: none;
   }
 }
